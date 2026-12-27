@@ -1,3 +1,5 @@
+> 🇫🇷 **Guide français AdamAI Lab** — Ce fork de veille héberge un guide pas à pas pour tester Blood Browser sur Windows dans [`guide-fr/`](guide-fr/README.md). Blood Browser reste le projet de Context.dev (licence MIT, ci-dessous) ; le guide français est indépendant et publié sous AGPL-3.0-or-later.
+
 # [![Blood Browser by Context.dev](docs/assets/banner.png)](https://link.context.dev/blood)
 
 <p align="center">

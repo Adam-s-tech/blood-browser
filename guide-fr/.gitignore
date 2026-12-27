@@ -1,0 +1,8 @@
+# Resultats de test locaux (a publier uniquement apres redaction dans le guide)
+tests/vm/resultats/
+*.zip
+runner-env.txt
+
+# Site genere et dependances eventuelles
+_site/
+node_modules/

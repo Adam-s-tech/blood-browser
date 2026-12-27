@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Test jetable de Blood Browser CLI Windows x64 sur un runner GitHub Actions.
+# Le runner est une machine neuve, detruite apres le job : aucun binaire n'est
+# execute sur la machine d'un contributeur ou d'un lecteur.
+#
+# Declenchement manuel : Actions > "Test Blood Browser (Windows)" > Run workflow.
+# Le resultat est publie en artefact (rapport.md, rapport.json, logs, PNG, PDF).
+
+name: Test Blood Browser (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag de release Blood Browser a tester (ex. v0.1.8)"
+        required: true
+        default: "v0.1.8"
+        type: string
+      libelle:
+        description: "Libelle court du passage (ex. froid, chaud, apres-maj)"
+        required: false
+        default: "manuel"
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/test-blood-browser-windows.yml"
+      - "guide-fr/tests/vm/**"
+
+permissions:
+  contents: read
+
+jobs:
+  test-windows:
+    name: Windows x64 - Blood Browser ${{ inputs.version || 'v0.1.8' }} (${{ inputs.libelle || 'manuel' }})
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Relever le contexte du runner
+        shell: pwsh
+        run: |
+          $lignes = @(
+            "Date: $(Get-Date -Format o)"
+            "Runner: $env:RUNNER_NAME"
+            "OS: $([Environment]::OSVersion.VersionString)"
+            "Processeur: $env:PROCESSOR_IDENTIFIER"
+            "ImageOS: $env:ImageOS"
+            "ImageVersion: $env:ImageVersion"
+            "PowerShell courant: $($PSVersionTable.PSVersion)"
+          )
+          $lignes | Tee-Object -FilePath guide-fr/runner-env.txt -Encoding utf8
+
+      - name: Installer, tester puis desinstaller Blood Browser
+        id: test
+        shell: pwsh
+        env:
+          BB_VERSION: ${{ inputs.version || 'v0.1.8' }}
+        run: |
+          Write-Host "Release testee: $env:BB_VERSION"
+          # Windows PowerShell 5.1 est le shell par defaut d'un poste Windows 11 :
+          # on teste donc le kit avec ce meme moteur.
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./guide-fr/tests/vm/test-blood-browser.ps1 -Version $env:BB_VERSION -NonInteractive
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Le test a echoue avec le code $LASTEXITCODE"
+            exit $LASTEXITCODE
+          }
+
+      - name: Publier les resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-blood-browser-${{ inputs.version || 'v0.1.8' }}-${{ inputs.libelle || 'manuel' }}-${{ github.run_id }}
+          path: |
+            guide-fr/tests/vm/resultats/
+            guide-fr/runner-env.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Resume lisible dans le job
+        if: always()
+        shell: pwsh
+        run: |
+          $rapport = Get-ChildItem -Path guide-fr/tests/vm/resultats -Recurse -Filter rapport.md -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if ($rapport) {
+            Get-Content -LiteralPath $rapport.FullName -Raw |
+              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          } else {
+            "Aucun rapport trouve. Voir les journaux du job et l'artefact." |
+              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
