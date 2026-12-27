@@ -199,6 +199,7 @@ function Invoke-BbCheck {
         [string[]]$CliArgs,
         [string]$LogFile,
         [string]$ExpectText = "",
+        [int]$MinLength = 0,
         [string]$ExpectFile = "",
         [byte[]]$ExpectMagic = $null,
         [bool]$Fatal = $true
@@ -224,6 +225,14 @@ function Invoke-BbCheck {
     $ok = ($code -eq 0)
     $details = New-Object System.Collections.ArrayList
 
+    if ($ok -and $MinLength -gt 0) {
+        if ($text.Length -lt $MinLength) {
+            $ok = $false
+            [void]$details.Add("sortie trop courte ($($text.Length) < $MinLength caracteres)")
+        } else {
+            [void]$details.Add("sortie non vide ($($text.Length) caracteres)")
+        }
+    }
     if ($ok -and $ExpectText) {
         if ($text -match [regex]::Escape($ExpectText)) {
             [void]$details.Add("texte attendu present")
@@ -277,9 +286,9 @@ function Invoke-BbCheck {
 
 Invoke-BbCheck -Name "version" -CliArgs @("version") -LogFile "version.txt" -ExpectText "blood-browser"
 Invoke-BbCheck -Name "doctor" -CliArgs @("doctor") -LogFile "doctor.txt" -Fatal $false
-Invoke-BbCheck -Name "html example.com" -CliArgs @("html", "https://example.com") -LogFile "html-example.txt" -ExpectText "Example Domain"
-Invoke-BbCheck -Name "text example.com" -CliArgs @("text", "https://example.com") -LogFile "text-example.txt" -ExpectText "Example Domain"
-Invoke-BbCheck -Name "markdown example.com" -CliArgs @("markdown", "https://example.com") -LogFile "markdown-example.md" -ExpectText "Example Domain"
+Invoke-BbCheck -Name "html example.com" -CliArgs @("html", "https://example.com") -LogFile "html-example.txt" -ExpectText "Example Domain" -MinLength 200
+Invoke-BbCheck -Name "text example.com" -CliArgs @("text", "https://example.com") -LogFile "text-example.txt" -ExpectText "documentation" -MinLength 100
+Invoke-BbCheck -Name "markdown example.com" -CliArgs @("markdown", "https://example.com") -LogFile "markdown-example.md" -ExpectText "documentation" -MinLength 100
 
 $pngPath = Join-Path $out "capture-example.png"
 Invoke-BbCheck -Name "screenshot example.com" -CliArgs @("screenshot", "https://example.com", "-o", $pngPath) -LogFile "screenshot.txt" -ExpectFile $pngPath -ExpectMagic ([byte[]](0x89, 0x50, 0x4E, 0x47))
