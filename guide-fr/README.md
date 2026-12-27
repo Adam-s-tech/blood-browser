@@ -31,9 +31,9 @@ Guide français indépendant pour installer et tester **Blood Browser** sur Wind
 
 ## État
 
-**Brouillon.** Le guide est en cours de rédaction et aucun test complet n'est encore publié. Le kit de test et le workflow GitHub Actions sont prêts ; les résultats seront datés, versionnés et versés dans `tests/vm/resultats/` ou en artefact.
+**Brouillon — pré-test CI réussi le 27 décembre 2026.** Le guide est en cours de rédaction. Sur un runner GitHub Actions Windows Server 2025 neuf, le kit a vérifié avec Blood Browser v0.1.8 : téléchargement de la release officielle, SHA-256, installation utilisateur sans administrateur, `version`, `doctor`, `html`, `text`, `markdown`, `screenshot`, `pdf` sur `example.com`, puis désinstallation et retrait du PATH. Voir le [rapport de pré-test](tests/rapports/2026-12-27-windows-server-2025.md) et le [run GitHub Actions](https://github.com/Adam-s-tech/blood-browser/actions/runs/52104730104).
 
-États du Lab visés : `Guide français` une fois le texte écrit, `Test partiel` après installation et désinstallation vérifiées, `Testé` après deux passages complets (à froid puis à chaud).
+Ce pré-test ne remplace pas un essai sur Windows 11 grand public (SmartScreen, Defender, ExecutionPolicy). L'état `Test partiel` puis `Testé` du Lab sera attribué après ces essais et la rédaction complète du guide.
 
 ## Tester dans un environnement jetable
 
